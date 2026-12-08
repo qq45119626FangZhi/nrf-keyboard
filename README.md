@@ -1,6 +1,6 @@
 # fangzhi 直播控制键盘
 
-基于 Nordic nRF52840 与 nRF Connect SDK (NCS) v3.2.3 的蓝牙 HID 小键盘固件。设备以标准 BLE HID 键盘 / Consumer Control 身份接入手机，将 18 个小键盘按键与 EC11 旋钮编码为 Android `KeyEvent`，由直播 App 映射为前景图、摄像头、背景视频、音量及功能场景的快捷操作。固件支持 USB / 2.4G / BLE 三模拨档，当前主要使用 BLE 链路。
+基于 Nordic nRF52840 与 nRF Connect SDK (NCS) v3.2.3 的蓝牙 HID 小键盘固件。设备以标准 BLE HID 键盘 / Consumer Control 身份接入手机，将 18 个小键盘按键与 EC11 旋钮编码为 Android `KeyEvent`，由直播 App 映射为前景图、摄像头、背景视频、音量及功能场景的快捷操作。固件支持 USB / BLE ，当前主要使用 BLE 链路。
 
 ## 1. 项目背景
 
@@ -15,7 +15,7 @@
 - **18 键小键盘**：数字 `0`–`9`、`/ * - + . Enter`、`NumLock`、`ESC`，键位定义在设备树 `keymap0` 中。
 - **EC11 旋钮**：按下为 Consumer Mute；旋转在 USB/BLE 档调节音量，2.4G 档保留为滚轮。
 - **BLE HID**：HIDS 键盘 + Consumer 报告、BAS 电量、DIS 设备信息；广播包含完整设备名 `fangzhi-keyboard`；连接参数快档 15–30 ms、慢档 30–50 ms。
-- **三模拨档**：USB / 2.4G / BLE，模式事件由 `mode` 模块发布。
+- **双模拨档**：USB /  BLE，模式事件由 `mode` 模块发布。
 - **状态反馈**：WS2812 RGB 灯效，ST7789 屏幕显示时间 / 电量 / 蓝牙状态。
 - **电源管理**：CAF 30 秒空闲低功耗、电池 ADC 采样、IP5306 充电指示、硬件看门狗。
 - **时间同步**：BLE CTS 校时；USB HID Report ID `0x10` 主机校时工具 `tools/usb_time_sync.py`。
@@ -31,7 +31,7 @@
 | 灯效 | WS2812B，SPI 驱动 |
 | 屏幕 | ST7789V，SPI 驱动，5×7 字体 |
 | 电源 | SAADC 电池采样 + IP5306 充放电管理 |
-| 其他 | 三模拨档开关、充电指示灯、J-Link / nrfutil / pyOCD 烧录支持 |
+| 其他 | 双模拨档开关、充电指示灯、J-Link / nrfutil / pyOCD 烧录支持 |
 
 固件侧键值映射（`src/core/hid_keymap.c`）：
 
@@ -111,7 +111,7 @@
 
 ## 5. 固件架构
 
-`src/main.c` 只负责初始化编排：CAF 事件总线与时钟 → keymap / 矩阵 / 旋钮 / 键盘核心 → 灯效 / HID LED / 屏幕 / USB / CTS / BLE → 充电灯 / 电池 / 三模拨档 / 看门狗，最后置 `MODULE_STATE_READY` 并启动 30 秒空闲倒计时。部分辅助模块初始化失败只降级，不阻断键盘主功能。
+`src/main.c` 只负责初始化编排：CAF 事件总线与时钟 → keymap / 矩阵 / 旋钮 / 键盘核心 → 灯效 / HID LED / 屏幕 / USB / CTS / BLE → 充电灯 / 电池 / 双模拨档 / 看门狗，最后置 `MODULE_STATE_READY` 并启动 30 秒空闲倒计时。部分辅助模块初始化失败只降级，不阻断键盘主功能。
 
 按键数据流：
 
@@ -130,7 +130,7 @@
 | `src/ble/` | BLE HIDS 传输、CTS 蓝牙校时 |
 | `src/lowpower/` | CAF 低功耗唤醒、状态日志、硬件看门狗 |
 | `src/battery/` | SAADC 电量采集、IP5306 状态与充电指示 |
-| `src/mode/` | USB / 2.4G / BLE 三模拨档检测并发布 `mode_event` |
+| `src/mode/` | USB / BLE 双模拨档检测并发布 `mode_event` |
 | `src/time/` | 软件实时时钟，CTS 校时与 NVS 持久化 |
 | `src/display/` | ST7789V 驱动、字体、时间 / 电量 / 蓝牙 UI |
 | `tools/` | 主机侧 USB HID 校时工具 `usb_time_sync.py` |
@@ -189,12 +189,5 @@ python tools/usb_time_sync.py --once
 
 - 构建请使用 nRF Connect 面板的 **Pristine Build** 或上述 `west` 命令；不要用 VS Code CMake Tools 的 MinGW 工具包配置，否则 `find_package(Zephyr)` 会失败。
 - `prj.conf` 中 DIS 的 PnP VID/PID 仍为 Zephyr 占位值（`0x2FE3 / 0x0001`），量产前需替换。
-- 项目未启用 sysbuild / MCUboot，烧录目标为 `build/zephyr/zephyr.hex`。
-- 2.4G 档旋钮行为为滚轮，与 USB/BLE 档的音量调节不同。
+- 项目未启用 sysbuild / MCUboot，烧录目标为 `build/zephyr/zephyr.hex`。与 USB/BLE 档的音量调节不同。
 - 日志通过 RTT 输出（`SNIPPET=rtt-console`）。
-
-## 9. 相关文档
-
-- `开发文档.md`：NCS 环境搭建、板级包创建、Zephyr / CAF 概念与开发调试记录。
-- `src/doc/BLE_HID.md`：BLE HID 设计与环境变量说明。
-- `src/doc/三模切换.md`、`USB_HID.md`、`矩阵按键.md`、`旋钮编码器.md`、`低功耗唤醒.md`、`电源电池管理.md`、`RGB状态灯.md`、`屏幕.md`、`看门狗.md`、`硬件连接.md`、`整体规划.md`。

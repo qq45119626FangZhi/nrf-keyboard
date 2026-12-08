@@ -1,0 +1,10 @@
+identifier: keyboard/nrf52840
+name: keyboard
+vendor: fangzhi
+type: mcu
+arch: arm
+ram: 256
+flash: 1024
+toolchain:
+  - zephyr
+supported: []

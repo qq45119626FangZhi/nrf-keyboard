@@ -1,0 +1,31 @@
+description: |
+  Sitronix ST7789V 16 bit/pixel SPI TFT panel (write only, 4-wire SPI).
+
+  The controller has 240x320 GRAM but the visible glass area may be smaller
+  and shifted; panel-width / panel-height / x-offset / y-offset describe the
+  address window that is actually visible.
+
+compatible: "fangzhi,st7789"
+
+include: [spi-device.yaml]
+
+properties:
+  panel-width:
+    type: int
+    required: true
+    description: Visible width in pixels (columns of the address window).
+
+  panel-height:
+    type: int
+    required: true
+    description: Visible height in pixels (rows of the address window).
+
+  x-offset:
+    type: int
+    default: 0
+    description: First visible column in controller GRAM.
+
+  y-offset:
+    type: int
+    default: 0
+    description: First visible row in controller GRAM.

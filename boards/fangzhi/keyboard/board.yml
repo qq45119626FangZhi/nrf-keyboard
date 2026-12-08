@@ -1,0 +1,5 @@
+board:
+  name: keyboard
+  vendor: fangzhi
+  socs:
+    - name: nrf52840

@@ -1,0 +1,8 @@
+# Copyright (c) 2026
+# SPDX-License-Identifier: Apache-2.0
+
+description: Injoinic IP5306 battery charger, I2C variant
+
+compatible: "injoinic,ip5306"
+
+include: i2c-device.yaml

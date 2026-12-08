@@ -133,8 +133,6 @@
 | `src/mode/` | USB / BLE 双模拨档检测并发布 `mode_event` |
 | `src/time/` | 软件实时时钟，CTS 校时与 NVS 持久化 |
 | `src/display/` | ST7789V 驱动、字体、时间 / 电量 / 蓝牙 UI |
-| `tools/` | 主机侧 USB HID 校时工具 `usb_time_sync.py` |
-| `src/doc/` | 12 份子系统设计与验证文档 |
 
 ## 6. BLE HID 说明
 
@@ -144,50 +142,3 @@
 - 广播：可连接广播，60 秒无操作自动停止；按键或旋钮可重新唤醒广播窗口。
 - 连接参数：快档 15–30 ms / latency 0 / supervision 4 s；慢档 30–50 ms / latency 4 / supervision 5 s（CAF 挂起时使用）。
 - 报告描述符：键盘为 1 字节修饰键 + 128 位 Usage 位图，Consumer 为 16 位 Usage 数组。
-
-## 7. 开发环境与构建
-
-**环境**：NCS v3.2.3，本机安装目录 `D:\C_Project_IDE\nRF`（SDK 在 `v3.2.3`，工具链在 `toolchains`），VS Code + nRF Connect 扩展。
-
-nRF Connect 通过 CMake 包注册表发现 SDK；若从旧路径迁移过安装目录，需确认：
-
-```powershell
-D:\C_Project_IDE\nRF\nrfutil.exe sdk-manager config install-dir set "D:\C_Project_IDE\nRF"
-D:\C_Project_IDE\nRF\nrfutil.exe sdk-manager list
-D:\C_Project_IDE\nRF\nrfutil.exe sdk-manager sdk register v3.2.3 --install-dir "D:\C_Project_IDE\nRF" --sdk-path "D:\C_Project_IDE\nRF\v3.2.3"
-```
-
-**构建**（必须在 nRF Connect 环境中执行；项目未启用 MCUboot，须带 `--no-sysbuild`）：
-
-```bash
-west build -b keyboard/nrf52840 --no-sysbuild -- \
-  -DBOARD_ROOT=F:/C202606/project/nrf/keyboard -DSNIPPET=rtt-console
-```
-
-全量重建：
-
-```bash
-west build -d build . --pristine --no-sysbuild \
-  --board keyboard/nrf52840 -- -DBOARD_ROOT=f:/C202606/project/nrf/keyboard
-```
-
-**烧录**：
-
-```bash
-west flash
-west flash --erase   # 全擦除，清除绑定信息
-```
-
-**主机校时**（可选）：
-
-```bash
-pip install hidapi
-python tools/usb_time_sync.py --once
-```
-
-## 8. 注意事项
-
-- 构建请使用 nRF Connect 面板的 **Pristine Build** 或上述 `west` 命令；不要用 VS Code CMake Tools 的 MinGW 工具包配置，否则 `find_package(Zephyr)` 会失败。
-- `prj.conf` 中 DIS 的 PnP VID/PID 仍为 Zephyr 占位值（`0x2FE3 / 0x0001`），量产前需替换。
-- 项目未启用 sysbuild / MCUboot，烧录目标为 `build/zephyr/zephyr.hex`。与 USB/BLE 档的音量调节不同。
-- 日志通过 RTT 输出（`SNIPPET=rtt-console`）。

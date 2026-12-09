@@ -13,7 +13,6 @@
 ## 2. 功能特性
 
 - **18 键小键盘**：数字 `0`–`9`、`/ * - + . Enter`、`NumLock`、`ESC`，键位定义在设备树 `keymap0` 中。
-- **EC11 旋钮**：按下为 Consumer Mute；旋转在 USB/BLE 档调节音量，2.4G 档保留为滚轮。
 - **BLE HID**：HIDS 键盘 + Consumer 报告、BAS 电量、DIS 设备信息；广播包含完整设备名 `fangzhi-keyboard`；连接参数快档 15–30 ms、慢档 30–50 ms。
 - **双模拨档**：USB /  BLE，模式事件由 `mode` 模块发布。
 - **状态反馈**：WS2812 RGB 灯效，ST7789 屏幕显示时间 / 电量 / 蓝牙状态。
@@ -106,8 +105,7 @@
 ### 4.6 固件键位与 App 键码的对应关系
 
 - 小键盘 `0`–`9`、`/ * - + . Enter` 分别对应 Android `KEYCODE_NUMPAD_0`–`KEYCODE_NUMPAD_9`、`KEYCODE_NUMPAD_DIVIDE / MULTIPLY / SUBTRACT / ADD / DOT / ENTER`，由本固件直接发送。
-- `KEYCODE_TAB / DEL / INSERT / ZOOM_IN / ZOOM_OUT / VOLUME_MUTE / FORWARD_DEL` 以及数字行 `Shift+9 / Shift+0` 由 App 侧其他输入入口（遥控器或外接键盘）提供，固件 18 键不直接覆盖。
-- 旋钮按下映射为 Consumer `MUTE`（`src/core/keyboard_core.c`），旋转走音量 / 滚轮。
+- `KEYCODE_TAB / DEL / INSERT / ZOOM_IN / ZOOM_OUT / VOLUME_MUTE / FORWARD_DEL` 以及数字行 `Shift+9 / Shift+0` 由 App 侧其他输入入口（遥控器或外接键盘）提供，固件 18 键不直接覆盖。。
 
 ## 5. 固件架构
 
